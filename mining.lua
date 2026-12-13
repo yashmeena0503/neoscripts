@@ -635,9 +635,9 @@ registerClientTick(function()
                 pickobulusTarget.yawOffset = signYaw * (math.random(100, 400) / 100)
                 pickobulusTarget.pitchOffset = signPitch * (math.random(100, 300) / 100)
 
-                player.addMessage("§7[§6Hypixel Cry§7] §6☄ Alignment with a collision block with offset: " ..
-                    string.format("%.2f", pickobulusTarget.yawOffset) .. "° / " ..
-                    string.format("%.2f", pickobulusTarget.pitchOffset) .. "° (Near the ore deposits: " .. bestP.density .. " pcs.)")
+                -- player.addMessage("§7[§6Hypixel Cry§7] §6☄ Alignment with a collision block with offset: " ..
+                    -- string.format("%.2f", pickobulusTarget.yawOffset) .. "° / " ..
+                    -- string.format("%.2f", pickobulusTarget.pitchOffset) .. "° (Near the ore deposits: " .. bestP.density .. " pcs.)")
             else
                 -- Если подходящей цели не нашли, откладываем попытку на 3 секунды (60 тиков)
                 lastPickobulusTick = globalTicks - pickobulusIntervalTicks + 60
@@ -935,7 +935,7 @@ registerClientTick(function()
             pickobulusAimTicks = pickobulusAimTicks + 1
             if pickobulusAimTicks >= 4 then -- Даем 4 тика на стабилизацию взгляда
                 player.input.useItem() -- ПКМ (Используем Пикоболус)
-                player.addMessage("§7[§6Hypixel Cry§7] §a💥 Picobulus has been launched!")
+                -- player.addMessage("§7[§6Hypixel Cry§7] §a💥 Picobulus has been launched!")
                 lastPickobulusTick = globalTicks
                 pickobulusState = nil
                 pickobulusTarget = nil
@@ -1178,7 +1178,7 @@ registerMessageEvent(function(text, overlay, json)
         if cleanLower:find("pickobulus") and cleanLower:find("available") then
             -- Сбрасываем кулдаун для мгновенного броска на следующем тике
             lastPickobulusTick = globalTicks - pickobulusIntervalTicks
-            player.addMessage("§7[§6Hypixel Cry§7] §a⚡ Picobulus is ready (chat trigger)!")
+            -- player.addMessage("§7[§6Hypixel Cry§7] §a⚡ Picobulus is ready (chat trigger)!")
         end
     end
 end)
