@@ -16,7 +16,7 @@ function Comms.update()
             -- " Royal Mines Mithril: 0%" -> "Royal Mines Mithril", "0%"
             local name, value = line:match("^%s*(.-):%s*(.-)%s*$")
             if not name then break end -- blank line ends the section
-            local percent = tonumber(value:match("(%d+)%%"))
+            local percent = tonumber(value:match("([%d%.]+)%%"))
             local done = percent == 100 or value:upper():find("DONE") ~= nil
             found[#found + 1] = { name = name, percent = percent or (done and 100 or 0), done = done }
         end
