@@ -6,6 +6,7 @@ local keys = require("keys")
 local rotations = require("rotations_v3")
 local threads = require("threads")
 local imgui = require("imgui")
+local security = require("security")
 
 rotations.setRotationSpeed(13)
 rotations.setModifier(3)
@@ -171,18 +172,10 @@ registerServerSetTimeEvent(function(dayTime, gameTime, tickDayTime)
     lastServerTimeUpdate = currentTime
 end)
 
-registerServerSideRotationEvent(function(yaw, pitch)
-    if yaw < -180 or yaw > 180 then return end
-    if pitch < -90 or pitch > 90 then return end
-
-    local rot = player.getRotation()
-    if rot.yaw == yaw and rot.pitch == pitch then return end
-
+security.onRotated(function()
     enabled = false
-    player.addMessage("§7[§6Hypixel Cry§7] §cYou got rotated!")
-    local pos = player.getPos()
-    world.playSound(pos.x, pos.y, pos.z, "minecraft:block.anvil.place", 100, 1)
     lastActiveRot = nil
+    player.input.setPressedAttack(false)
 end)
 
 -- Основная функция сканирования и вычисления доминантной группы (для обычного копания)
