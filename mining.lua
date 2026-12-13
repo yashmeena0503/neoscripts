@@ -110,6 +110,15 @@ local currentTarget = nil
 local currentTargetTicks = 0
 local lastActiveRot = nil
 
+local mineTitanium = true
+local titaniumId = "minecraft:polished_diorite"
+
+local function setTitanium(on)
+    mineTitanium = on
+    targetIdentifiers[titaniumId] = on or nil
+    blockConfig[titaniumId] = on and { group = "mithril", priority = 1 } or nil
+end
+
 local ignoredBlocks = {}
 local globalTicks = 0
 local nextTargetAllowedTick = 0
@@ -1149,11 +1158,25 @@ local function onKey(key, action)
 end
 registerKeyEvent(onKey)
 
+register2DRenderer(function(ctx)
+    local r, g, b = 255, 85, 85
+    if enabled then r, g, b = 85, 255, 85 end
+    ctx.renderText(5, 5, "Mining: " .. (enabled and "ON" or "OFF"), r, g, b, 255, true, 1)
+
+    r, g, b = 255, 85, 85
+    if mineTitanium then r, g, b = 85, 255, 85 end
+    ctx.renderText(5, 17, "Titanium: " .. (mineTitanium and "ON" or "OFF"), r, g, b, 255, true, 1)
+end)
+
 registerImGuiRenderEvent(function()
+    if not player.inventory.isAnyScreenOpened() then return end
     if imgui.begin("Mining", 1 << 16) then
         pcall(function()
             local changed = imgui.checkbox("Enabled", enabled)
             if changed then onKey(toggleKey, "Press") end
+
+            local _, t = imgui.checkbox("Mine titanium", mineTitanium)
+            if t ~= mineTitanium then setTitanium(t) end
 
             local _, d = imgui.checkbox("Debug", debug)
             debug = d
