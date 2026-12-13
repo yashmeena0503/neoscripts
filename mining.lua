@@ -3,12 +3,20 @@ local keys = require("keys")
 local imgui = require("imgui")
 local mining = require("mining_core")
 local comms = require("comms")
+local inventory = require("inventory_utils")
 
 local toggleKey = keys.KEY_G
 local rebinding = false
 
+local selectDrill = false
+
 local function toggle()
-    if mining.isEnabled() then mining.stop() else mining.start() end
+    if mining.isEnabled() then
+        mining.stop()
+    else
+        selectDrill = true
+        mining.start()
+    end
 end
 
 registerKeyEvent(function(key, action)
@@ -30,6 +38,11 @@ end
 
 local ticks = 0
 registerClientTick(function()
+    if selectDrill then
+        selectDrill = false
+        local slot = inventory.findItemByDisplayNameInHotbar("Drill")
+        if slot then player.input.setSelectedSlot(slot) end
+    end
     ticks = ticks + 1
     if ticks % 20 == 0 then comms.update() end
 end)
@@ -38,9 +51,10 @@ register2DRenderer(function(ctx)
     status(ctx, 5, "Enabled", mining.isEnabled())
 
     for i, c in ipairs(comms.getList()) do
-        local r, g, b = 255, 255, 255
-        if c.done then r, g, b = 85, 255, 85 end
-        ctx.renderText(5, 17 + (i - 1) * 12, c.name .. " " .. c.percent .. "%", r, g, b, 255, true, 1)
+        local r, g, b = 170, 170, 170
+        local text = c.name .. " " .. c.percent .. "%"
+        if c.done then r, g, b, text = 85, 255, 85, c.name end
+        ctx.renderText(5, 17 + (i - 1) * 12, text, r, g, b, 255, true, 1)
     end
 end)
 
