@@ -1,0 +1,94 @@
+{
+  "pest_killing": {
+    "killing_pests_after_rewarp": true,
+    "pest_to_start_kill": 4,
+    "disco_forward_duration": 6
+  },
+  "auto_sell": {
+    "bazar": false,
+    "npc": {
+      "plant_matter": false,
+      "resources": {
+        "rose": false,
+        "sugar": false,
+        "mushroom": false,
+        "pumpkin": false,
+        "moonflower": false,
+        "potato": false,
+        "wheat": false,
+        "melon": false,
+        "cocoa": false,
+        "cactus": false,
+        "sunflower": false,
+        "carrot": false
+      },
+      "vinyl": true,
+      "dung": false,
+      "rare_crops": {
+        "cropie": false,
+        "squash": false,
+        "fermento": false,
+        "helianthus": false
+      },
+      "compost": false,
+      "honey": false,
+      "jelly": false,
+      "overclocker": true,
+      "chips": false
+    },
+    "sell_timing": "after_return"
+  },
+  "starts": [
+    {
+      "y": 67,
+      "x": -143,
+      "z": -49
+    }
+  ],
+  "humanizer": {
+    "left_to_right_min": 97,
+    "enabled": true,
+    "right_to_left_max": 341,
+    "right_to_left_min": 81,
+    "left_to_right_max": 308
+  },
+  "auto_spray": true,
+  "pause_on_server_lag": true,
+  "ground_height": 67.875,
+  "auto_loadout_swap": {
+    "spawning_enabled": true,
+    "killing_loadout": 2,
+    "farming_loadout": 1,
+    "enabled": false,
+    "spawning_loadout": 3,
+    "swap_2m": true
+  },
+  "auto_compact": {
+    "on_inventory_full": false
+  },
+  "return_direction": "back",
+  "spray_type": "Auto",
+  "rotations": {
+    "pitch": 180,
+    "yaw": -59.099998474121094
+  },
+  "warps": [
+    {
+      "y": 67,
+      "x": -143,
+      "z": -139
+    }
+  ],
+  "auto_philip": false,
+  "flying": {
+    "min_height": 76.06099700927734,
+    "max_height": 77.87300109863281
+  },
+  "failsafes": {
+    "teleport": true,
+    "regrow": true,
+    "rotation": true
+  },
+  "mode": "A-W-D",
+  "pest_hunting_mode": true
+}
