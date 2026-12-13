@@ -5,6 +5,7 @@ local creator = require("creator")
 local keys = require("keys")
 local rotations = require("rotations_v3")
 local threads = require("threads")
+local imgui = require("imgui")
 
 rotations.setRotationSpeed(13)
 rotations.setModifier(3)
@@ -17,6 +18,8 @@ local maxShiftDelay = 15
 local debug = false
 local edgeMargin = 0.15
 local useCombinedScore = true
+local toggleKey = keys.KEY_G
+local rebinding = false
 
 -- НАСТРОЙКИ РЕСПАВНА И ОЖИДАНИЯ
 local defaultRespawnDelayTicks = 300 -- Время респавна мифрила на Hypixel (15 секунд / 300 тиков)
@@ -1080,8 +1083,13 @@ registerWorldRenderer(function(ctx)
         end
     end
 end)
-registerKeyEvent(function(key, action)
-    if key == keys.KEY_G and action == "Press" then
+local function onKey(key, action)
+    if rebinding and action == "Press" then
+        toggleKey = key
+        rebinding = false
+        return
+    end
+    if key == toggleKey and action == "Press" then
         enabled = not enabled
         if enabled then
             player.addMessage("§7[§6Hypixel Cry§7] §aEnabled")
@@ -1138,6 +1146,25 @@ registerKeyEvent(function(key, action)
         debug = not debug
         player.addMessage("§7[§6Hypixel Cry§7] §7Debug: " .. (debug and "§aON" or "§cOFF"))
     end
+end
+registerKeyEvent(onKey)
+
+registerImGuiRenderEvent(function()
+    if imgui.begin("Mining", 1 << 16) then
+        pcall(function()
+            local changed = imgui.checkbox("Enabled", enabled)
+            if changed then onKey(toggleKey, "Press") end
+
+            local _, d = imgui.checkbox("Debug", debug)
+            debug = d
+
+            local name = keys.id_to_name(toggleKey) or tostring(toggleKey)
+            if imgui.button(rebinding and "Press a key..." or ("Toggle key: " .. name), 0, 0) then
+                rebinding = true
+            end
+        end)
+    end
+    imgui.endBegin()
 end)
 
 registerMessageEvent(function(text, overlay, json)
