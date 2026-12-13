@@ -1046,7 +1046,7 @@ end
 
 
 registerKeyEvent(function(key, action)
-    if key == keys.KEY_GRAVE_ACCENT and action == "Press" then
+    if key == keys.KEY_G and action == "Press" then
         scriptEnabled = not scriptEnabled
         if scriptEnabled then
             regrowOrder = {}
