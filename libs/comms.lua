@@ -232,6 +232,11 @@ function looking:onUpdate()
         local spot, titanium = pickTask(list)
         if not spot then self.wait = 20 return end
         working.titanium = titanium
+        local route = paths[spot]
+        if isAt(route[#route]) then -- disabled and re-enabled on location: skip the trip
+            machine:switch(working)
+            return
+        end
         self.step = 2
         go(spot, function() machine:switch(working) end)
     elseif not trip then
