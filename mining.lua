@@ -3,19 +3,15 @@ local keys = require("keys")
 local imgui = require("imgui")
 local mining = require("mining_core")
 local comms = require("comms")
-local inventory = require("inventory_utils")
 
 local toggleKey = keys.KEY_G
 local rebinding = false
 
-local selectDrill = false
-
 local function toggle()
-    if mining.isEnabled() then
-        mining.stop()
+    if comms.getState() then
+        comms.stop("toggled off")
     else
-        selectDrill = true
-        mining.start()
+        comms.start()
     end
 end
 
@@ -38,17 +34,13 @@ end
 
 local ticks = 0
 registerClientTick(function()
-    if selectDrill then
-        selectDrill = false
-        local slot = inventory.findItemByDisplayNameInHotbar("Drill")
-        if slot then player.input.setSelectedSlot(slot) end
-    end
     ticks = ticks + 1
     if ticks % 20 == 0 then comms.update() end
 end)
 
 register2DRenderer(function(ctx)
-    status(ctx, 5, "Enabled", mining.isEnabled())
+    local state = comms.getState()
+    status(ctx, 5, state or "Enabled", state ~= nil)
 
     for i, c in ipairs(comms.getList()) do
         local r, g, b = 170, 170, 170
@@ -62,14 +54,14 @@ registerImGuiRenderEvent(function()
     if not player.inventory.isAnyScreenOpened() then return end
     if imgui.begin("Mining", 1 << 16) then
         pcall(function()
-            local changed = imgui.checkbox("Enabled", mining.isEnabled())
+            local changed = imgui.checkbox("Enabled", comms.getState() ~= nil)
             if changed then toggle() end
-
-            local _, t = imgui.checkbox("Mine titanium", mining.isTitanium())
-            if t ~= mining.isTitanium() then mining.setTitanium(t) end
 
             local _, d = imgui.checkbox("Debug", mining.isDebug())
             mining.setDebug(d)
+
+            local _, t = imgui.checkbox("Mine titanium", mining.isTitanium())
+            if t ~= mining.isTitanium() then mining.setTitanium(t) end
 
             local name = keys.id_to_name(toggleKey) or tostring(toggleKey)
             if imgui.button(rebinding and "Press a key..." or ("Toggle key: " .. name), 0, 0) then

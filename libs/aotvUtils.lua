@@ -1,6 +1,7 @@
 -- @version 1.1
 -- @location /libs/
 
+local player = require("player")
 local rotations = require("libs/rotations_v3")
 local inventory = require("libs/inventory_utils")
 
@@ -10,7 +11,9 @@ local aotvUtils = {
     timer = 0,
     clickDelayRemaining = 0,
     rotateTimeRemaining = 0,
-    targetPos = {x = 0, y = 0, z = 0}
+    targetPos = {x = 0, y = 0, z = 0},
+    aimDelay = 3, -- ticks between aim locked and click
+    holdSneak = false -- true: the caller releases sneak
 }
 
 -- WARNING: player.input.setSelectedSlot() and other movement/input functions
@@ -21,8 +24,8 @@ local aotvUtils = {
 -- @param x Target X coordinate
 -- @param y Target Y coordinate
 -- @param z Target Z coordinate
--- @param rotateTime Time in ticks to wait/allow for the rotation to complete
--- @param clickDelay Time in ticks to delay between crouching and clicking
+-- @param rotateTime Max ticks to wait for the rotation before clicking anyway
+-- @param clickDelay Ticks between aim locked and click (default aimDelay)
 -- @param yaw Optional custom yaw
 -- @param pitch Optional custom pitch
 function aotvUtils.aotv(x, y, z, rotateTime, clickDelay, yaw, pitch)
@@ -33,8 +36,8 @@ function aotvUtils.aotv(x, y, z, rotateTime, clickDelay, yaw, pitch)
     aotvUtils.targetPos = {x = x, y = y, z = z}
     aotvUtils.targetYaw = yaw
     aotvUtils.targetPitch = pitch
-    aotvUtils.rotateTimeRemaining = rotateTime or 15
-    aotvUtils.clickDelayRemaining = clickDelay or 5
+    aotvUtils.rotateTimeRemaining = rotateTime or 55
+    aotvUtils.clickDelayRemaining = clickDelay or aotvUtils.aimDelay
 
     aotvUtils.isActive = true
     aotvUtils.state = "PREPARING"
@@ -82,10 +85,9 @@ registerClientTick(function()
         aotvUtils.rotateTimeRemaining = aotvUtils.rotateTimeRemaining - 1
 
         -- Transition if rotation is done OR timeout reached
-        if (not rotations.isRotating() and aotvUtils.rotateTimeRemaining <= 0) or aotvUtils.rotateTimeRemaining < -40 then
+        if not rotations.isRotating() or aotvUtils.rotateTimeRemaining <= 0 then
             aotvUtils.state = "WAITING_CLICK"
-            -- player.input.setPressedSneak(true)
-            aotvUtils.timer = 3
+            aotvUtils.timer = aotvUtils.clickDelayRemaining
         end
     -- elseif aotvUtils.state == "SNEAKING" then
     --     aotvUtils.timer = aotvUtils.timer - 1
@@ -99,11 +101,12 @@ registerClientTick(function()
             player.input.rightClick()
             aotvUtils.state = "CLEANUP"
             aotvUtils.timer = 5
+            if aotvUtils.holdSneak then aotvUtils.timer = 0 end -- nothing to wait for
         end
     elseif aotvUtils.state == "CLEANUP" then
         aotvUtils.timer = aotvUtils.timer - 1
         if aotvUtils.timer <= 0 then
-            player.input.setPressedSneak(false)
+            if not aotvUtils.holdSneak then player.input.setPressedSneak(false) end
             aotvUtils.isActive = false
             aotvUtils.state = "IDLE"
         end
