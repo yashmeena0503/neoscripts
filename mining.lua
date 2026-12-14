@@ -35,7 +35,7 @@ end
 local ticks = 0
 registerClientTick(function()
     ticks = ticks + 1
-    if ticks % 20 == 0 then comms.update() end
+    if ticks % 5 == 0 then comms.update() end
 end)
 
 register2DRenderer(function(ctx)
